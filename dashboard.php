@@ -53,7 +53,6 @@ $weekly_stats = $stmt->fetchAll();
 
 $message = getMessage();
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -88,6 +87,29 @@ $message = getMessage();
             .mobile-p-3 { padding: 0.75rem !important; }
             .mobile-mb-2 { margin-bottom: 0.5rem !important; }
             .mobile-space-y-2 > * + * { margin-top: 0.5rem !important; }
+            
+            /* Mobile-specific stat cards */
+            .stat-card {
+                padding: 0.75rem !important;
+            }
+            
+            .stat-card .text-2xl {
+                font-size: 1.25rem !important;
+                line-height: 1.75rem !important;
+            }
+            
+            .stat-card .text-sm {
+                font-size: 0.75rem !important;
+                line-height: 1rem !important;
+            }
+            
+            .stat-card .p-3 {
+                padding: 0.5rem !important;
+            }
+            
+            .stat-card i {
+                font-size: 0.875rem !important;
+            }
         }
 
         /* Enhanced mobile navigation */
@@ -214,8 +236,8 @@ $message = getMessage();
                 <div class="flex items-center space-x-2 sm:space-x-4">
                     <div class="flex items-center text-xs sm:text-sm text-gray-500">
                         <span class="pulse-dot w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                        <span class="mobile-hidden"><?php echo date('D, M j, Y - g:i A'); ?></span>
-                        <span class="sm:hidden"><?php echo date('H:i'); ?></span>
+                        <span class="mobile-hidden" id="current-time"><?php echo date('D, M j, Y - g:i A'); ?></span>
+                        <span class="sm:hidden" id="current-time-mobile"><?php echo date('H:i'); ?></span>
                     </div>
                     <button onclick="toggleNotifications()" class="relative text-gray-500 hover:text-gray-700 sm:hidden">
                         <i class="fas fa-bell"></i>
@@ -253,7 +275,7 @@ $message = getMessage();
             </div>
         <?php endif; ?>
 
-        
+        <!-- Quick Action Buttons -->
         <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-8">
             <a href="scanner.php" class="action-button bg-blue-600 hover:bg-blue-700 text-white p-4 sm:p-6 rounded-xl shadow-sm transition-colors fade-in">
                 <div class="flex flex-col items-center text-center">
@@ -270,12 +292,11 @@ $message = getMessage();
                 </div>
             </a>
             
-            
             <a href="visitors.php" class="action-button bg-green-600 hover:bg-green-700 text-white p-4 sm:p-6 rounded-xl shadow-sm transition-colors fade-in">
                 <div class="flex flex-col items-center text-center">
                     <i class="fas fa-users text-xl sm:text-2xl mb-2"></i>
-                    <h3 class="text-sm sm:text-lg font-semibold">Visitors Scanner</h3>
-                    <p class="text-xs sm:text-sm opacity-90 mobile-hidden">Scan visitor QR codes</p>
+                    <h3 class="text-sm sm:text-lg font-semibold">Visitors</h3>
+                    <p class="text-xs sm:text-sm opacity-90 mobile-hidden">Manage visitors</p>
                 </div>
             </a>
             
@@ -288,76 +309,76 @@ $message = getMessage();
             </a>
         </div>
 
-        
-        <div class="grid mobile-grid-2 sm:grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
-            <div class="stat-card bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+        <!-- Stats Overview - Mobile Responsive -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-6 sm:mb-8">
+            <div class="stat-card bg-white p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-gray-200">
                 <div class="flex items-center">
-                    <div class="p-3 bg-blue-100 rounded-lg">
-                        <i class="fas fa-users text-blue-600"></i>
+                    <div class="p-2 sm:p-3 bg-blue-100 rounded-lg">
+                        <i class="fas fa-users text-blue-600 text-sm"></i>
                     </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Visitors Inside</p>
-                        <p class="text-2xl font-bold text-gray-900" id="visitors-inside">0</p>
+                    <div class="ml-2 sm:ml-4">
+                        <p class="text-xs sm:text-sm font-medium text-gray-600">Inside</p>
+                        <p class="text-lg sm:text-2xl font-bold text-gray-900"><?php echo $inside_count; ?></p>
                     </div>
                 </div>
             </div>
             
-            <div class="stat-card bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="stat-card bg-white p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-gray-200">
                 <div class="flex items-center">
-                    <div class="p-3 bg-green-100 rounded-lg">
-                        <i class="fas fa-car text-green-600"></i>
+                    <div class="p-2 sm:p-3 bg-green-100 rounded-lg">
+                        <i class="fas fa-sign-in-alt text-green-600 text-sm"></i>
                     </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Vehicles Inside</p>
-                        <p class="text-2xl font-bold text-gray-900" id="vehicles-inside">0</p>
+                    <div class="ml-2 sm:ml-4">
+                        <p class="text-xs sm:text-sm font-medium text-gray-600">Today In</p>
+                        <p class="text-lg sm:text-2xl font-bold text-gray-900"><?php echo $stats['today_check_ins']; ?></p>
                     </div>
                 </div>
             </div>
             
-            <div class="stat-card bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="stat-card bg-white p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-gray-200">
                 <div class="flex items-center">
-                    <div class="p-3 bg-orange-100 rounded-lg">
-                        <i class="fas fa-truck text-orange-600"></i>
+                    <div class="p-2 sm:p-3 bg-red-100 rounded-lg">
+                        <i class="fas fa-sign-out-alt text-red-600 text-sm"></i>
                     </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Active Deliveries</p>
-                        <p class="text-2xl font-bold text-gray-900" id="active-deliveries">0</p>
+                    <div class="ml-2 sm:ml-4">
+                        <p class="text-xs sm:text-sm font-medium text-gray-600">Today Out</p>
+                        <p class="text-lg sm:text-2xl font-bold text-gray-900"><?php echo $stats['today_check_outs']; ?></p>
                     </div>
                 </div>
             </div>
             
-            <div class="stat-card bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="stat-card bg-white p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-gray-200">
                 <div class="flex items-center">
-                    <div class="p-3 bg-purple-100 rounded-lg">
-                        <i class="fas fa-clock text-purple-600"></i>
+                    <div class="p-2 sm:p-3 bg-purple-100 rounded-lg">
+                        <i class="fas fa-user-friends text-purple-600 text-sm"></i>
                     </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Overdue Vehicles</p>
-                        <p class="text-2xl font-bold text-gray-900" id="overdue-vehicles">0</p>
+                    <div class="ml-2 sm:ml-4">
+                        <p class="text-xs sm:text-sm font-medium text-gray-600">Unique</p>
+                        <p class="text-lg sm:text-2xl font-bold text-gray-900"><?php echo $stats['today_unique_visitors']; ?></p>
                     </div>
                 </div>
             </div>
             
-            <div class="stat-card bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="stat-card bg-white p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-gray-200">
                 <div class="flex items-center">
-                    <div class="p-3 bg-indigo-100 rounded-lg">
-                        <i class="fas fa-calendar-day text-indigo-600"></i>
+                    <div class="p-2 sm:p-3 bg-yellow-100 rounded-lg">
+                        <i class="fas fa-clock text-yellow-600 text-sm"></i>
                     </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Today's Entries</p>
-                        <p class="text-2xl font-bold text-gray-900" id="today-entries">0</p>
+                    <div class="ml-2 sm:ml-4">
+                        <p class="text-xs sm:text-sm font-medium text-gray-600">Pending</p>
+                        <p class="text-lg sm:text-2xl font-bold text-gray-900"><?php echo $stats['pending_pre_reg']; ?></p>
                     </div>
                 </div>
             </div>
             
-            <div class="stat-card bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="stat-card bg-white p-3 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-gray-200">
                 <div class="flex items-center">
-                    <div class="p-3 bg-red-100 rounded-lg">
-                        <i class="fas fa-exclamation-triangle text-red-600"></i>
+                    <div class="p-2 sm:p-3 bg-indigo-100 rounded-lg">
+                        <i class="fas fa-users-cog text-indigo-600 text-sm"></i>
                     </div>
-                    <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-600">Security Alerts</p>
-                        <p class="text-2xl font-bold text-gray-900" id="security-alerts">0</p>
+                    <div class="ml-2 sm:ml-4">
+                        <p class="text-xs sm:text-sm font-medium text-gray-600">Active</p>
+                        <p class="text-lg sm:text-2xl font-bold text-gray-900"><?php echo $stats['total_active_visitors']; ?></p>
                     </div>
                 </div>
             </div>
@@ -464,6 +485,7 @@ $message = getMessage();
                 </div>
             </div>
         </div>
+        
         <!-- Recent Activity with Enhanced Vehicle Tracking -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -561,26 +583,8 @@ $message = getMessage();
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        
-        <!--<div class="bg-white rounded-xl shadow-sm border border-gray-200 fade-in">
-            <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-base sm:text-lg font-semibold text-gray-900">Recent Activities</h3>
-                    <a href="reports.php" class="text-blue-600 hover:text-blue-800 text-xs sm:text-sm font-medium">
-                        View All <i class="fas fa-arrow-right ml-1"></i>
-                    </a>
-                </div>
-            </div>
-            
-            <div class="divide-y divide-gray-200 custom-scroll max-h-96 overflow-y-auto">
-                <?php if (empty($recent_activities)): ?>
-                    <div class="px-4 sm:px-6 py-8 text-center text-gray-500">
-                        <i class="fas fa-inbox text-3xl sm:text-4xl mb-4 text-gray-300"></i>
-                        <p class="text-sm sm:text-base">No recent activities found</p>
-                    </div>
-                <?php else: ?>
+                
+                <?php if (!empty($recent_activities)): ?>
                     <?php foreach ($recent_activities as $activity): ?>
                         <div class="px-4 sm:px-6 py-3 sm:py-4 hover:bg-gray-50 transition-colors">
                             <div class="flex items-center justify-between">
@@ -620,8 +624,8 @@ $message = getMessage();
                 <?php endif; ?>
             </div>
         </div>
--->
         
+        <!-- Quick Access -->
         <div class="mt-8 sm:mt-12">
             <h3 class="text-lg font-semibold text-gray-900 mb-4 px-2 sm:px-0">Quick Access</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
@@ -663,7 +667,7 @@ $message = getMessage();
         </div>
     </div>
 
-    
+    <!-- Mobile Navigation -->
     <div class="mobile-nav sm:hidden">
         <div class="grid grid-cols-5 gap-1">
             <a href="dashboard.php" class="mobile-nav-item active">
@@ -689,7 +693,7 @@ $message = getMessage();
         </div>
     </div>
 
-    
+    <!-- Notification Panel -->
     <div id="notificationPanel" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50 sm:hidden">
         <div class="fixed bottom-0 left-0 right-0 bg-white rounded-t-xl p-4 max-h-96 overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
@@ -699,148 +703,95 @@ $message = getMessage();
                 </button>
             </div>
             <div id="notificationContent">
-                
+                <!-- Dynamic content loaded here -->
             </div>
         </div>
     </div>
 
     <script>
+        // Global variables for timers to prevent conflicts
+        let dashboardUpdateInterval = null;
+        let timeUpdateInterval = null;
+        let isRefreshing = false;
+
         document.addEventListener('DOMContentLoaded', function() {
-            initializeWeeklyChart();
-            startRealTimeUpdates();
-            
-            document.querySelectorAll('.action-button').forEach(button => {
-                button.addEventListener('click', function(e) {
-                    if (!this.classList.contains('loading')) {
-                        this.classList.add('loading');
-                        const icon = this.querySelector('i');
-                        const originalClass = icon.className;
-                        icon.className = 'fas fa-spinner fa-spin text-xl sm:text-2xl mb-2';
-                        
-                        setTimeout(() => {
-                            this.classList.remove('loading');
-                            icon.className = originalClass;
-                        }, 2000);
-                    }
-                });
-            });
+            initializeDashboard();
         });
 
-        function initializeWeeklyChart() {
-            const weeklyData = <?php echo json_encode($weekly_stats); ?>;
+        function initializeDashboard() {
+            // Start real-time updates with proper interval management
+            startRealTimeUpdates();
             
-            const ctx = document.getElementById('weeklyChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: weeklyData.map(d => {
-                        const date = new Date(d.log_date);
-                        return date.toLocaleDateString('en-US', { 
-                            month: 'short', 
-                            day: 'numeric' 
-                        });
-                    }),
-                    datasets: [{
-                        label: 'Check-ins',
-                        data: weeklyData.map(d => d.check_ins),
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }, {
-                        label: 'Check-outs',
-                        data: weeklyData.map(d => d.check_outs),
-                        borderColor: '#ef4444',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                            labels: {
-                                usePointStyle: true,
-                                padding: 20,
-                                font: {
-                                    size: window.innerWidth < 640 ? 10 : 12
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1,
-                                font: {
-                                    size: window.innerWidth < 640 ? 10 : 12
-                                }
-                            },
-                            grid: {
-                                color: 'rgba(0, 0, 0, 0.05)'
-                            }
-                        },
-                        x: {
-                            ticks: {
-                                font: {
-                                    size: window.innerWidth < 640 ? 10 : 12
-                                }
-                            },
-                            grid: {
-                                display: false
-                            }
-                        }
-                    },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index'
-                    }
-                }
-            });
+            // Initialize action button effects
+            initializeActionButtons();
+            
+            // Update active navigation
+            updateActiveNavItem();
+            
+            // Disable problematic swipe refresh on mobile
+            disableSwipeRefresh();
         }
 
         function startRealTimeUpdates() {
-            setInterval(updateDashboardStats, 30000);
+            // Clear any existing intervals
+            if (dashboardUpdateInterval) clearInterval(dashboardUpdateInterval);
+            if (timeUpdateInterval) clearInterval(timeUpdateInterval);
             
-            setInterval(updateCurrentTime, 60000);
+            // Update stats every 30 seconds (less frequent to reduce load)
+            dashboardUpdateInterval = setInterval(updateDashboardStats, 30000);
+            
+            // Update time every minute
+            timeUpdateInterval = setInterval(updateCurrentTime, 60000);
+            
+            // Initial time update
+            updateCurrentTime();
         }
 
         function updateDashboardStats() {
+            if (isRefreshing) return; // Prevent multiple simultaneous updates
+            
+            isRefreshing = true;
+            
+            // Simple stats update without complex API calls
             fetch('api-realtime.php?endpoint=dashboard_stats')
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
                 .then(data => {
                     if (data.success) {
                         updateStatCards(data.data);
-                        updateRecentActivities();
                     }
                 })
                 .catch(error => {
-                    console.error('Error updating stats:', error);
+                    console.log('Stats update skipped:', error.message);
+                })
+                .finally(() => {
+                    isRefreshing = false;
                 });
         }
 
         function updateStatCards(stats) {
-            const cards = [
-                { element: document.querySelector('.stat-card:nth-child(1) .text-lg'), value: stats.today_check_ins },
-                { element: document.querySelector('.stat-card:nth-child(2) .text-lg'), value: stats.today_check_outs },
-                { element: document.querySelector('.stat-card:nth-child(3) .text-lg'), value: stats.currently_inside },
-                { element: document.querySelector('.stat-card:nth-child(4) .text-lg'), value: stats.today_unique_visitors },
-                { element: document.querySelector('.stat-card:nth-child(5) .text-lg'), value: stats.pending_prereg }
+            // Update stat cards with smooth animation
+            const statElements = [
+                { selector: '.stat-card:nth-child(1) .text-lg, .stat-card:nth-child(1) .text-2xl', value: stats.inside_count || 0 },
+                { selector: '.stat-card:nth-child(2) .text-lg, .stat-card:nth-child(2) .text-2xl', value: stats.today_check_ins || 0 },
+                { selector: '.stat-card:nth-child(3) .text-lg, .stat-card:nth-child(3) .text-2xl', value: stats.today_check_outs || 0 },
+                { selector: '.stat-card:nth-child(4) .text-lg, .stat-card:nth-child(4) .text-2xl', value: stats.today_unique_visitors || 0 },
+                { selector: '.stat-card:nth-child(5) .text-lg, .stat-card:nth-child(5) .text-2xl', value: stats.pending_pre_reg || 0 },
+                { selector: '.stat-card:nth-child(6) .text-lg, .stat-card:nth-child(6) .text-2xl', value: stats.total_active_visitors || 0 }
             ];
 
-            cards.forEach(card => {
-                if (card.element && card.element.textContent !== card.value.toString()) {
-                    animateNumber(card.element, parseInt(card.element.textContent) || 0, card.value);
+            statElements.forEach(item => {
+                const element = document.querySelector(item.selector);
+                if (element && element.textContent !== item.value.toString()) {
+                    animateNumber(element, parseInt(element.textContent) || 0, item.value);
                 }
             });
         }
 
         function animateNumber(element, start, end) {
-            const duration = 1000;
+            const duration = 800;
             const startTime = performance.now();
             
             function update(currentTime) {
@@ -852,106 +803,62 @@ $message = getMessage();
                 
                 if (progress < 1) {
                     requestAnimationFrame(update);
-                } else {
-                    element.parentElement.parentElement.classList.add('scale-in');
-                    setTimeout(() => {
-                        element.parentElement.parentElement.classList.remove('scale-in');
-                    }, 300);
                 }
             }
             
             requestAnimationFrame(update);
         }
 
-        function updateRecentActivities() {
-            fetch('api-realtime.php?endpoint=recent_activity&limit=10')
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        updateActivitiesList(data.data);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error updating activities:', error);
-                });
-        }
-
-        function updateActivitiesList(activities) {
-            const container = document.querySelector('.divide-y.divide-gray-200');
-            if (!container || !activities.length) return;
-
-            const firstActivity = container.querySelector('[data-activity-time]');
-            const latestTime = firstActivity ? firstActivity.dataset.activityTime : '';
+        function updateCurrentTime() {
+            const now = new Date();
             
-            if (activities[0] && activities[0].timestamp !== latestTime) {
-                let html = '';
-                activities.forEach(activity => {
-                    const bgColor = activity.type === 'check_in' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600';
-                    const iconColor = activity.type === 'check_in' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
-                    const icon = activity.type === 'check_in' ? 'fa-sign-in-alt' : 'fa-sign-out-alt';
-                    
-                    html += `
-                        <div class="px-4 sm:px-6 py-3 sm:py-4 hover:bg-gray-50 transition-colors" data-activity-time="${activity.timestamp}">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-3 sm:space-x-4 flex-1 min-w-0">
-                                    <div class="flex-shrink-0">
-                                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center ${bgColor}">
-                                            <i class="fas ${icon} text-xs sm:text-sm"></i>
-                                        </div>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center space-x-2">
-                                            <p class="text-xs sm:text-sm font-medium text-gray-900 truncate">
-                                                ${activity.visitor_name}
-                                            </p>
-                                            <span class="px-2 py-1 text-xs font-medium rounded-full flex-shrink-0 ${iconColor}">
-                                                ${activity.type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                                            </span>
-                                        </div>
-                                        <div class="mt-1 text-xs text-gray-500">
-                                            <span>${activity.company || 'No company'}</span>
-                                            <span class="ml-2">• By: ${activity.operator}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="text-xs text-gray-500 flex-shrink-0 ml-2">
-                                    <div class="sm:hidden">${activity.time}</div>
-                                    <div class="mobile-hidden">${activity.time_ago}</div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
+            // Update desktop time
+            const desktopTimeElement = document.getElementById('current-time');
+            if (desktopTimeElement) {
+                const timeString = now.toLocaleString('en-KE', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true,
+                    timeZone: 'Africa/Nairobi'
                 });
-                
-                container.innerHTML = html;
+                desktopTimeElement.textContent = timeString;
+            }
+            
+            // Update mobile time
+            const mobileTimeElement = document.getElementById('current-time-mobile');
+            if (mobileTimeElement) {
+                const mobileTimeString = now.toLocaleTimeString('en-KE', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                    timeZone: 'Africa/Nairobi'
+                });
+                mobileTimeElement.textContent = mobileTimeString;
             }
         }
 
-        function updateCurrentTime() {
-            const timeElements = document.querySelectorAll('[data-time]');
-            const now = new Date();
-            const timeString = now.toLocaleString('en-KE', {
-                weekday: 'short',
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true,
-                timeZone: 'Africa/Nairobi'
-            });
-            
-            timeElements.forEach(element => {
-                if (window.innerWidth < 640) {
-                    element.textContent = now.toLocaleTimeString('en-KE', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: false,
-                        timeZone: 'Africa/Nairobi'
-                    });
-                } else {
-                    element.textContent = timeString;
-                }
+        function initializeActionButtons() {
+            document.querySelectorAll('.action-button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    if (!this.classList.contains('loading')) {
+                        this.classList.add('loading');
+                        const icon = this.querySelector('i');
+                        if (icon) {
+                            const originalClass = icon.className;
+                            icon.className = 'fas fa-spinner fa-spin text-xl sm:text-2xl mb-2';
+                            
+                            // Reset after navigation
+                            setTimeout(() => {
+                                this.classList.remove('loading');
+                                icon.className = originalClass;
+                            }, 1500);
+                        }
+                    }
+                });
             });
         }
 
@@ -960,57 +867,28 @@ $message = getMessage();
             const content = document.getElementById('notificationContent');
             
             if (panel.classList.contains('hidden')) {
-                fetch('api-realtime.php?endpoint=notifications')
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            displayNotifications(data.data.notifications);
-                            panel.classList.remove('hidden');
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error loading notifications:', error);
-                    });
+                // Show notifications
+                loadNotifications();
+                panel.classList.remove('hidden');
             } else {
+                // Hide notifications
                 panel.classList.add('hidden');
             }
         }
 
-        function displayNotifications(notifications) {
+        function loadNotifications() {
             const content = document.getElementById('notificationContent');
+            content.innerHTML = '<div class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
             
-            if (notifications.length === 0) {
+            // Simulate loading notifications (replace with actual API call)
+            setTimeout(() => {
                 content.innerHTML = `
                     <div class="text-center py-8 text-gray-500">
                         <i class="fas fa-bell-slash text-3xl mb-2"></i>
-                        <p>No notifications</p>
+                        <p>No new notifications</p>
                     </div>
                 `;
-                return;
-            }
-            
-            let html = '';
-            notifications.forEach(notification => {
-                const iconColor = notification.type === 'check_in' ? 'text-green-600' : 
-                                 notification.type === 'check_out' ? 'text-red-600' : 'text-blue-600';
-                const icon = notification.type === 'check_in' ? 'fa-sign-in-alt' : 
-                            notification.type === 'check_out' ? 'fa-sign-out-alt' : 'fa-info-circle';
-                
-                html += `
-                    <div class="p-3 border-b border-gray-200 last:border-b-0">
-                        <div class="flex items-start space-x-3">
-                            <i class="fas ${icon} ${iconColor} mt-1"></i>
-                            <div class="flex-1">
-                                <p class="text-sm font-medium text-gray-900">${notification.title}</p>
-                                <p class="text-xs text-gray-600 mt-1">${notification.message}</p>
-                                <p class="text-xs text-gray-500 mt-1">${notification.time_ago}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-            
-            content.innerHTML = html;
+            }, 1000);
         }
 
         function updateActiveNavItem() {
@@ -1019,51 +897,35 @@ $message = getMessage();
             
             navItems.forEach(item => {
                 item.classList.remove('active');
-                if (item.getAttribute('href') === currentPath.split('/').pop()) {
+                const href = item.getAttribute('href');
+                if (href && (currentPath.endsWith(href) || (href === 'dashboard.php' && currentPath.endsWith('/')))) {
                     item.classList.add('active');
                 }
             });
         }
 
-        let touchStartY = 0;
-        let touchEndY = 0;
+        function disableSwipeRefresh() {
+            // Disable the problematic swipe-to-refresh functionality
+            let startY = 0;
+            let isScrolling = false;
 
-        document.addEventListener('touchstart', function(e) {
-            touchStartY = e.changedTouches[0].screenY;
-        });
+            document.addEventListener('touchstart', function(e) {
+                startY = e.touches[0].clientY;
+                isScrolling = window.scrollY > 0;
+            }, { passive: true });
 
-        document.addEventListener('touchend', function(e) {
-            touchEndY = e.changedTouches[0].screenY;
-            handleSwipe();
-        });
-
-        function handleSwipe() {
-            const swipeThreshold = 50;
-            const diff = touchStartY - touchEndY;
-            
-            if (diff > swipeThreshold) {
-                if (window.scrollY < 100) {
-                    showRefreshIndicator();
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 1000);
+            document.addEventListener('touchmove', function(e) {
+                const currentY = e.touches[0].clientY;
+                const diff = currentY - startY;
+                
+                // Only prevent pull-to-refresh if at top of page and pulling down
+                if (window.scrollY === 0 && diff > 0 && !isScrolling) {
+                    e.preventDefault();
                 }
-            }
+            }, { passive: false });
         }
 
-        function showRefreshIndicator() {
-            const indicator = document.createElement('div');
-            indicator.className = 'fixed top-16 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white px-4 py-2 rounded-lg z-50 text-sm';
-            indicator.innerHTML = '<i class="fas fa-sync-alt fa-spin mr-2"></i>Refreshing...';
-            document.body.appendChild(indicator);
-            
-            setTimeout(() => {
-                if (indicator.parentNode) {
-                    indicator.parentNode.removeChild(indicator);
-                }
-            }, 2000);
-        }
-
+        // Keyboard shortcuts
         document.addEventListener('keydown', function(e) {
             if (e.ctrlKey || e.metaKey) {
                 switch(e.key) {
@@ -1081,41 +943,29 @@ $message = getMessage();
                         break;
                     case 'r':
                         e.preventDefault();
-                        window.location.reload();
+                        if (!isRefreshing) {
+                            updateDashboardStats();
+                        }
                         break;
                 }
             }
         });
 
+        // Clean up intervals when page is hidden
         document.addEventListener('visibilitychange', function() {
             if (document.hidden) {
-                clearInterval(window.dashboardUpdateInterval);
+                if (dashboardUpdateInterval) clearInterval(dashboardUpdateInterval);
+                if (timeUpdateInterval) clearInterval(timeUpdateInterval);
             } else {
                 startRealTimeUpdates();
             }
         });
 
-        updateActiveNavItem();
-
-        if (window.innerWidth <= 768) {
-            document.documentElement.style.setProperty('--animation-duration', '0.2s');
-            
-            setTimeout(() => {
-                document.querySelectorAll('.fade-in').forEach(element => {
-                    element.classList.add('fade-in');
-                });
-            }, 100);
-        }
-
-        if ('serviceWorker' in navigator && window.innerWidth <= 768) {
-            navigator.serviceWorker.register('/sw.js')
-                .then(registration => {
-                    console.log('SW registered: ', registration);
-                })
-                .catch(registrationError => {
-                    console.log('SW registration failed: ', registrationError);
-                });
-        }
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (dashboardUpdateInterval) clearInterval(dashboardUpdateInterval);
+            if (timeUpdateInterval) clearInterval(timeUpdateInterval);
+        });
     </script>
 </body>
 </html>
